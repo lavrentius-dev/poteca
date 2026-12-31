@@ -9,7 +9,7 @@ body {
     margin: 0;
     padding: 8px;
 /* Initially invisible to prevent dark-mode text color flash. DO NOT FORGET TO CHANGE BACK TO 0 *for Android app* WHEN DONE EDITING! */
-    opacity: 0;
+    opacity: 1;
     transition: opacity 0.18s ease-in;
 }
 
