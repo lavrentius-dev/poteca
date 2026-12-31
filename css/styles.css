@@ -1,0 +1,249 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #1c1b1f;
+    /* Material Theme Light onSurfaceVariant */
+    background-color: transparent;
+    /* Transparent background ensures dialog background shows immediately without flashing white */
+    margin: 0;
+    padding: 8px;
+/* Initially invisible to prevent dark-mode text color flash. DO NOT FORGET TO CHANGE BACK TO 0 *for Android app* WHEN DONE EDITING! */
+    opacity: 0;
+    transition: opacity 0.18s ease-in;
+}
+
+body.loaded {
+    opacity: 1;
+}
+
+h1 {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 22px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+    padding-bottom: 6px;
+}
+
+h2 {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 20px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    padding-bottom: 4px;
+}
+
+h3 {
+    font-size: 16px;
+    font-weight: bold;
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+b {
+    font-weight: bold;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+ul {
+    margin-top: 0;
+    margin-bottom: 14px;
+    padding-left: 20px;
+}
+
+li {
+    margin-bottom: 8px;
+}
+
+code {
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    background-color: rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 13.5px;
+}
+
+pre {
+    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
+    background-color: rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    overflow-x: auto;
+    margin-top: 0;
+    margin-bottom: 14px;
+    line-height: 1.4;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.15);
+    margin: 20px 0;
+    width: 25%;
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.version {
+    font-size: 12px;
+    color: #666;
+    margin-top: -10px;
+    margin-bottom: 20px;
+}
+
+/* Container that safely spans the full layout width */
+.fluid-image-container {
+    width: 100%;
+    margin-top: 25px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+/* Forces the image to fit the layout width perfectly while keeping its aspect ratio */
+.fluid-image-container img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+a {
+    color: #0288d1;
+    text-decoration: none;
+    font-weight: inherit;
+    /* Matches regular paragraph text weight */
+    border-bottom: 1px dashed rgba(2, 136, 209, 0.4);
+    padding-bottom: 1px;
+}
+
+a[href^="http"]::after {
+    content: " ↗";
+    font-size: 0.75em;
+    vertical-align: baseline;
+    opacity: 0.65;
+}
+
+a:active,
+a:hover {
+    border-bottom-style: solid;
+    border-bottom-color: #0288d1;
+}
+
+body.dark-theme {
+    color: #e6e1e5;
+    background-color: #1c1b1f;
+
+    a {
+        color: #81d4fa;
+        border-bottom-color: rgba(129, 212, 250, 0.4);
+    }
+
+    a:active,
+    a:hover {
+        border-bottom-color: #81d4fa;
+    }
+
+    h1 {
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    h2 {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .version {
+        color: #aaa;
+    }
+
+    code {
+        background-color: #28262e;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #f2eff4;
+    }
+
+    pre {
+        background-color: #28262e;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #f2eff4;
+    }
+
+    hr {
+        border: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.28);
+        margin: 20px 0;
+    }
+}
+
+/* SVG image pan & zoom */
+
+.svg-viewport {
+  /* Fits 100% of available WebView width on narrow phones, capped at 396px on larger screens */
+  width: 100%;
+  max-width: 396px;
+  /* Keeps the 396:367 aspect ratio proportionally on narrower screens, or keep height: 367px */
+  aspect-ratio: 396 / 367;
+  /* Includes the 1px border inside the 100% width so the right edge never clips */
+  box-sizing: border-box;
+
+  border: 1px solid #ccc;
+  overflow: hidden;
+  position: relative;
+  touch-action: pan-y;
+  background-color: #f9f9f9;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  margin-bottom: 24px;
+  outline: none;
+}
+
+.svg-viewport:focus {
+  border-color: #0066cc;
+  box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
+}
+
+.svg-viewport:active {
+  cursor: grabbing;
+}
+
+/* Floating On-Screen Controls (+ / - / Reset) */
+.svg-controls {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: flex;
+  gap: 4px;
+  z-index: 10;
+}
+
+.svg-controls button {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  color: #222;
+  font-size: 14px;
+  font-weight: bold;
+  height: 30px;
+  min-width: 30px;
+  padding: 0 8px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  touch-action: manipulation;
+}
+
+.svg-controls button:hover {
+  background: #fff;
+  border-color: #666;
+}
+
+.svg-controls button:active {
+  background: #e6e6e6;
+}

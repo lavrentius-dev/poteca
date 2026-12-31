@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta content="text/html; charset=UTF-8" http-equiv="content-type">
+    <title>DSM Language Reference</title>
+    <meta name="viewport" content="width=device-width,
+      initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/javascript.js" defer="defer"></script>
+  </head>
+  <body>
+    <div class="version">Version 1.0</div>
+    <b>CONTENTS</b><br>
+    <a href="#Introduction_to_DSML">Introduction to DSML</a><br>
+    <a href="#More_on_DSML">More on DSML</a><br>
+    &nbsp;&nbsp;&nbsp; <a href="#1._Singlex">1. Singlex</a><br>
+    &nbsp; &nbsp; <a href="#2._Compartment">2. Compartment</a><br>
+    &nbsp;&nbsp;&nbsp; <a href="#3._Complex">3. Complex</a><br>
+    &nbsp;&nbsp;&nbsp; <a href="#4._Event__Operator">4. Event /
+      Operator</a><br>
+    &nbsp;&nbsp;&nbsp; <a href="#5._Alias">5. Alias</a><br>
+    &nbsp;&nbsp;&nbsp; <a href="#6._Binder">6. Binder</a><br>
+    &nbsp;&nbsp;&nbsp; <a href="#7._Structural_Rules">7. Structural
+      Rules</a><br>
+    &nbsp; &nbsp; <a href="#8._Other_considerations_and_examples">8.
+      Other considerations and examples</a><br>
+    <hr width="100%" size="2">
+    <h1><a name="Introduction_to_DSML"></a>Introduction to DSML </h1>
+    <p>A biological signaling pathway is a series of linked biological
+      objects and events through which a cell detects signals, whether
+      from its environment or from within, and converts them into
+      specific responses. What counts as a signaling object or event
+      will become clear as you read on.</p>
+    <p>The Dynamic Signaling Maps Language (DSML) is a simple,
+      text-based language for describing biological signaling pathways.
+      Its statements are built from identifiers (IDs), which represent
+      signaling objects such as molecules or cellular activities, and
+      from the signaling events in which these IDs participate.
+      Together, a set of DSML statements forms a qualitative description
+      of a pathway that can easily be stored in a file or database. </p>
+    <p dir="ltr">Let’s look at a few examples.</p>
+    <p dir="ltr">Consider the synthesis of an ATP molecule from ADP and
+      Pi (inorganic phosphate). If you were to write this down on paper,
+      you would likely use a notation like this:</p>
+    <p><span><img src="img/atp_synthesis.jpeg" alt="ATP synthesis"></span></p>
+    <p>In DSML, you can encode it as follows:&nbsp;</p>
+    <pre>ADP + Pi =&gt; ATP</pre>
+    <p>The reverse of this reaction is, obviously:</p>
+    <pre>ATP =&gt; ADP + Pi&nbsp;</pre>
+    <p>What if you wanted to indicate that an enzyme, ATPase, catalyzes
+      this reaction? Normally, you would write it down like this:</p>
+    <p><span><img src="img/atpase_catalysis.jpeg" alt="ATPase catalysis"></span></p>
+    <p>Here, two distinct processes are at play: the hydrolysis of ATP
+      itself, and the activation of that hydrolysis (an increase in its
+      efficiency) by an ATPase. Because a DSML v1.0 instruction can
+      describe only one process, two instructions are required. The
+      first defines the hydrolysis reaction and assigns it an alias; the
+      second uses that alias to describe the activation. Note the use of
+      the activation symbol&nbsp;<code>-&gt;</code> :</p>
+    <pre>@alias := { ATP =&gt; ADP + Pi }
+ATPase -&gt; @alias</pre>
+    <p>If you enter the two lines above into the Poteca editor and then
+      click the Graph button (the&nbsp;<code><svg viewBox="0 0 100 100"
+          fill="currentColor" xmlns="http://www.w3.org/2000/svg"
+          style="height: 1em; width: auto; vertical-align: middle;">
+          <path d="M25,20 L80,50 L25,43 Z M25,57 L80,50 L25,80 Z"></path>
+        </svg></code>&nbsp;icon in the top-right corner), Poteca will
+      generate a graphical map similar to the one shown below:</p>
+    <p><span><img src="img/atpase_catalysis_map.png" alt="ATPase
+          catalysis map"></span></p>
+    <p dir="ltr">Note that @alias is not labeled in the image. It is
+      represented by a small, solid circle, toward which the activation
+      arrow from ATPase points.</p>
+    <p dir="ltr">Now imagine that, instead of ATPase, the reaction is
+      activated by a complex of two molecules, X and Y. To represent a
+      complex in DSML, use the notation (X, Y), or X : Y. The second
+      statement and the diagram are then modified as follows:</p>
+    <pre>@alias := { ATP =&gt; ADP + Pi }
+(X, Y) -&gt; @alias</pre>
+    <p><span><img src="img/xy_catalysis_map.png" alt="X,Y catalysis map"></span></p>
+    <p>ATP, Pi, X, and Y are identifiers (IDs) for molecules or
+      processes involved in signaling events. In short, these are
+      abbreviated names for these signaling objects, which may only
+      consist of certain specific characters. More on this later.</p>
+    <p>Let’s try something more complex. In the cytosol of a cell, there
+      are molecules that control apoptosis. FADD or Adaptor-X can
+      activate Caspases 9 and 10. Each of these two caspases can, in
+      turn, trigger apoptosis, and apoptosis can be inhibited by the
+      protein Bcl-2. As with activation, the symbol used for
+      inhibition,&nbsp;<code>-|</code>, is virtually identical to the
+      one you would draw by hand:</p>
+    <pre>FADD -&gt; CASPASE-9 
+FADD -&gt; CASPASE-10 
+ADAPTOR-X -&gt; CASPASE-9 
+ADAPTOR-X -&gt; CASPASE-10
+CASPASE-9 -&gt; APOPTOSIS 
+CASPASE-10 -&gt; APOPTOSIS
+Bcl-2 -| APOPTOSIS</pre>
+    <p>Here is a graphical map corresponding to the above:</p>
+    <p><span><img src="img/apoptosis_map.png" alt="Apoptosis map"></span></p>
+    <p>Let’s complicate matters a little further. A number of molecules
+      present in the cytoplasmic membrane, namely TNFR1, Fas, APO3,
+      TRAIL-R1, and TRAIL-R2, must activate one of two key elements,
+      FADD or Adaptor-X, before these elements can diffuse into the
+      cytosol and activate their downstream apoptosis effectors. We are
+      therefore dealing with processes that take place in different
+      cellular compartments. To specify the compartment of an ID, use
+      the notation “ID[compartment]”, where “compartment” is a reserved
+      keyword from a predefined list (for example, [cyto] for “cytosol”
+      and [memb] for “cytoplasmic membrane”). If you do not want to
+      specify the compartment for every ID, you can use the
+      “default[compartment]” statement, or simply “[compartment]”, which
+      sets the compartment for the IDs mentioned in the subsequent
+      statements. By default, the system assumes “default[cyto]” until a
+      “default[..]” instruction is encountered in the file. That
+      statement then sets the default compartment until the next
+      “default[..]” statement, and so on. Below is the list of these
+      signaling events.</p>
+    <pre>default[memb]
+TNFR1 -&gt; FADD
+Fas -&gt; FADD
+TAPO3 -&gt; FADD
+TRAIL-R1 -&gt; ADAPTOR-X
+TRAIL-R2 -&gt; ADAPTOR-X
+FADD[memb] ~&gt; FADD[CYTO]
+ADAPTOR-X[memb] ~&gt; ADAPTOR-X[CYTO]&lt;
+
+[cyto]
+FADD -&gt; CASPASE-9 
+FADD -&gt; CASPASE-10 
+ADAPTOR-X -&gt; CASPASE-9 
+ADAPTOR-X -&gt; CASPASE-10
+CASPASE-9 -&gt; APOPTOSIS 
+CASPASE-10 -&gt; APOPTOSIS
+Bcl-2 -| APOPTOSIS</pre>
+    <p>Here is a graphical map corresponding to the above signaling
+      events:</p>
+    <p><span><img src="img/apoptosis_map_2.png" alt="Apoptosis map 2"></span></p>
+    <p>Observe the translocations, indicated by the symbol <code>~&gt;</code>,
+      of FADD and Adaptor-X from the cytoplasmic membrane ([memb]) to
+      the cytoplasm ([cyto]).</p>
+    <p>If you have made it this far, you have now mastered almost all of
+      DSML. You can easily encode data and diagrams from the scientific
+      literature into DSML, as in the example below.</p>
+    <p><span><img src="img/article_diagram.jpeg" alt="Article diagram"></span></p>
+    <pre>@reaction := { PIP2 =&gt; DAG + IP3 }
+PLC -&gt; @reaction
+DAG -&gt; PKC</pre>
+    <p>And the graphical map is:</p>
+    <p><span><img src="img/article_diagram_map.png" alt="Article diagram
+          map"></span></p>
+    <p dir="ltr">With DSML, you can enter information about a signaling
+      pathway of your choice, drawing on multiple sources and across
+      several sessions. When you click the Validate/Graph button (the
+      right-pointing arrow icon), your currently open
+      SigMap is analyzed and any errors or conflicts in the data are
+      identified and displayed for your review. Once these
+      inconsistencies have been resolved, you obtain a graphical
+      representation of your data, which you can view, save, and edit
+      using your preferred graphics software.</p>
+    <p dir="ltr">Most often, a few additional lines and a click of a
+      button are all it takes to generate an updated graphical map of a
+      biological signaling pathway.</p>
+    <p style="text-align: center;"></p>
+    <hr>
+    <h1><a name="More_on_DSML"></a>More on DSML</h1>
+    <p>IDs represent objects involved in signaling events. An ID can be
+      either a <b>Singlex</b> or a <b>Complex</b>.</p>
+    <h2><a name="1._Singlex"></a>1. Singlex</h2>
+    <p>A Singlex is a molecule or a cellular activity. Formally, a
+      Singlex is defined by a name that may include standard
+      alphanumeric characters, Greek letters (α, β, γ, etc.), and the
+      symbols: <code>_</code> <code>+</code> <code>-</code> <code>.</code>
+      <code>/</code></p>
+    <h3>Example</h3>
+    <pre>Protein_A
+TNFα
+NFkB
+Ca2+
+GLP1-R
+Apoptosis
+Phagocytosis</pre>
+    <p><b>Singlex </b>names are case-insensitive. However, if the DSML
+      syntax validator finds Singlex entries with different spellings
+      (that is, different combinations of uppercase and lowercase
+      letters), the graph retains the first occurrence that contains a
+      lowercase letter.</p>
+    <h2><a name="2._Compartment"></a>2. Compartment</h2>
+    <p>Cellular compartments are denoted by short, predefined tags
+      enclosed in square brackets. The DSML v1.0 syntax validator
+      recognizes the following Compartment items:</p>
+    <ul>
+      <li><code>[memb]</code> for cell membrane</li>
+      <li><code>[cyto]</code> for cytosol</li>
+      <li><code>[nucl]</code> for nucleus</li>
+      <li><code>[peri]</code> for perinuclear space</li>
+      <li><code>[exos]</code> for exosomes</li>
+      <li><code>[endo]</code> for endosomes</li>
+      <li><code>[golg]</code> for golgi apparatus</li>
+      <li><code>[vesi]</code> for vesicles</li>
+      <li><code>[endr]</code> for endoplasmic reticulum</li>
+      <li><code>[extr]</code> for extracellular space</li>
+      <li><code>[lyso]</code> for lysosomes</li>
+      <li><code>[pero]</code> for peroxisomes</li>
+      <li><code>[nulo]</code> for nucleolus</li>
+      <li><code>[vacu]</code> for vacuole</li>
+      <li><code>[phag]</code> for phagosome</li>
+      <li><code>[mito]</code> for mitochondria</li>
+    </ul>
+    <p>Compartment names are case-insensitive. They are displayed in
+      upper case on the graphical map. A Compartment can be appended
+      directly to an ID to indicate its location in the cell.
+      Alternatively, it can appear as a standalone statement, in which
+      case it becomes the default Compartment and is applied to all
+      subsequent IDs that do not carry an explicit Compartment tag.</p>
+    <h2><a name="3._Complex"></a>3. Complex</h2>
+    <p>A Complex is a collection of singlexes that exists within the
+      biological cell as a standalone entity. It is written as a
+      comma-separated list of Singlex items in parentheses, or simply as
+      Singlex items separated by colons.</p>
+    <h3>Example</h3>
+    <pre>(ProteinA, ProteinB)
+ProteinA : ProteinB
+X:Y:Z
+(A, B)[cyto]</pre>
+    <p>Compartment items such as <code>[nucl]</code> can be applied to
+      a Complex as a whole. A Complex can participate in signaling
+      events, but its assembly (or formation) is itself a signaling
+      event. The presence of a Complex in a specific Compartment is
+      therefore sufficient to indicate its assembly. DSML v1.0 does not
+      provide for a complex disassembly event.</p>
+    <h2><a name="4._Event__Operator"></a>4. Event / Operator</h2>
+    <p>Operators define signaling events:</p>
+    <ul>
+      <li><code>-&gt;</code> Activation</li>
+      <li><code>-|</code> Inhibition</li>
+      <li><code>=&gt;</code> Reaction</li>
+      <li><code>~&gt;</code> Translocation</li>
+      <li><code>:</code> or <code>( , )</code> Complex assembly</li>
+    </ul>
+    <p>More specifically:</p>
+    <ul>
+      <li><b>Activation:</b> Takes exactly one source and one target: <code>Source
+
+
+
+
+          -&gt; Target</code></li>
+      <li><b>Inhibition:</b> Takes exactly one source and one target: <code>Source
+
+
+
+
+          -| Target</code></li>
+      <li><b>Reaction:</b> Takes one or more sources and one or more
+        targets: <code>Reactant1 + Reactant2 =&gt; Product</code></li>
+      <li><b>Translocation:</b> Takes exactly one source and one target:
+        <code>Object [comp1] ~&gt; Object [comp2]</code>. The Object
+        name must be identical on both sides. A <b>Self-translocation</b>,
+        where the source and target compartments are the same, is <i>not
+
+        </i>permitted.</li>
+      <li><b>Complex:</b> Takes two or more sources to assembly one
+        target: <code>Source1 : Source2 [: ...]</code></li>
+    </ul>
+    <p>Source and Target objects can be of type Singlex, Complex, or
+      Alias (see below).<br>
+    </p>
+    <h3>Example</h3>
+    <pre>default[cyto]
+A -&gt; B
+B -| C
+M + N =&gt; X + Y + Z
+
+[memb]
+LIGAND -&gt; RECEPTOR
+RECEPTOR ~&gt; RECEPTOR [cyto]</pre>
+    <p><b>Reserved Words:</b> The keyword <code>default</code> and all
+      compartment names (e.g., <code>cyto</code>, <code>memb</code>)
+      are reserved and cannot be used as IDs.</p>
+    <h2><a name="5._Alias"></a>5. Alias</h2>
+    <p>An Alias is a short name for an event statement that meets
+      certain criteria.</p>
+    <ul>
+      <li><b>Definition:</b> <code>@AliasId := { Content }</code></li>
+      <li><b>@AliasId:</b> An alphanumeric string that is prefixed with
+        the <code>@</code> character.</li>
+      <li><b>Content:</b> One or more Singlex/Complex items (separated
+        by comma, space, or +); OR a Reaction; OR a Translocation. Empty
+        definitions are <i>not </i>allowed.</li>
+      <li><b>Consistency:</b> All items in an Alias definition must
+        share the same Compartment.</li>
+      <li><b>References:</b> Alias items can reference other defined
+        Alias items, but circular references are <i>forbidden</i>.</li>
+      <li><b>Usage:</b> <code>@AliasId</code> can appear as a source or
+        target in a Signaling Event, and must be defined <i>before</i><i>
+        </i>it is used. Activation and Inhibition processes cannot
+        themselves be represented as aliases, nor can they point
+        directly to other activations or inhibitions. A Reaction or a
+        Translocation can be wrapped in an Alias and then be the target
+        of an Activation or Inhibition. More generally, whenever an
+        Activation or Inhibition points to a process (i.e., Reaction,
+        Translocation, Activation, or Inhibition), that process must
+        first be defined as an Alias, and the Alias must be used in its
+        place.</li>
+    </ul>
+    <h3>Example</h3>
+    <pre>@AliasId := { A + B + C =&gt; X + Y }
+A -&gt; @AliasId
+A -| @AliasId</pre>
+    <h2><a name="6._Binder"></a>6. Binder</h2>
+    <ul>
+      <li><b>Identity:</b> <code>Object1 == Object2</code>.</li>
+      <li><b>Similarity:</b> <code>Object1 =~ Object2</code>.</li>
+    </ul>
+    <p> The literature often uses multiple names for the same molecule,
+      which can cause confusion. Currently, the following AI prompt rule
+      mitigates this:</p>
+    <p><i>"If an interaction item is found under more than one name, use
+        a unified ID by joining the two most frequent of the alternate
+        names using a slash character, rather than placing the alternate
+        names in parentheses after the main name. Use this unified ID to
+        represent and replace any alternate names of the same entity."</i></p>
+    <p>In future app updates, binders will act as <i>ad-hoc</i>
+      thesauri that will help reduce graph complexity by keeping Singlex
+      names as short as possible. The current Poteca layout engine,
+      however, ignores them.</p>
+    <h2><a name="7._Structural_Rules"></a>7. Structural Rules</h2>
+    <ul>
+      <li><b>Headings:</b> A Compartment tag on its own line (e.g., <code>[cyto]</code>)
+        sets the default Compartment for all lines that follow.</li>
+      <li><b>Default Setting:</b> <code>default[comp]</code> also sets
+        the global default Compartment.</li>
+      <li><b>Comments:</b> Any line starting with <code>#</code> is
+        treated as a comment and ignored by the DSML syntax validator.</li>
+    </ul>
+    <h2><a name="8._Other_considerations_and_examples"></a>8. Other
+      considerations and examples</h2>
+    <p>This is an example of a biological signaling pathway map
+      involving multiple singlexes, complexes, reactions, activations
+      inhibitions, translocations, and compartments.</p>
+    <div class="fluid-image-container"><img src="img/demo2.png"
+        alt="demo2"></div>
+  </body>
+</html>
